@@ -1,5 +1,11 @@
-import { SwaggerEnumType } from '@nestjs/swagger/dist/types/swagger-enum.type';
 import { ParamOptionType } from '@engineering11/crud-request';
+
+/**
+ * Mirrors @nestjs/swagger's SwaggerEnumType. Declared locally rather than imported from
+ * '@nestjs/swagger/dist/types/swagger-enum.type' because >= 11.4.3 blocks that subpath via its
+ * "exports" map, which breaks consumers type-checking under node16/nodenext resolution.
+ */
+export type SwaggerEnumType = string[] | number[] | boolean[] | (string | number | boolean)[] | Record<number, string>;
 
 export interface ParamsOptions {
   [key: string]: ParamOption;

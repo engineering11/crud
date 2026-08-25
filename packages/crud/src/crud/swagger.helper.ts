@@ -8,9 +8,23 @@ import { R } from './reflection.helper';
 const pluralize = require('pluralize');
 
 export const swagger = safeRequire('@nestjs/swagger', () => require('@nestjs/swagger'));
-export const swaggerConst = safeRequire('@nestjs/swagger/dist/constants', () =>
-  require('@nestjs/swagger/dist/constants'),
-);
+
+/**
+ * Source of the swagger metadata keys (DECORATORS).
+ *
+ * @nestjs/swagger >= 11.4.3 declares an "exports" map that only exposes ".", "./plugin" and
+ * "./package.json", so require('@nestjs/swagger/dist/constants') throws
+ * ERR_PACKAGE_PATH_NOT_EXPORTED. safeRequire swallows that, which used to leave this undefined
+ * and silently disable every Swagger.* helper below - CRUD routes then lost their path params,
+ * query params, summaries and response schemas.
+ *
+ * From 11.4.4 onwards DECORATORS is re-exported from the package root, so prefer the public
+ * entry point and fall back to the legacy deep import for versions that predate it.
+ */
+export const swaggerConst =
+  swagger && (swagger as any).DECORATORS
+    ? swagger
+    : safeRequire('@nestjs/swagger/dist/constants', () => require('@nestjs/swagger/dist/constants'));
 
 export class Swagger {
   static operationsMap(modelName: string): { [key in BaseRouteName]: string } {
